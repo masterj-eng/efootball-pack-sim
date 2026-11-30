@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>eFootball Pack Simulator</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-border: #232b3b;
+      --text: #f3f5f8;
+      --muted: #8b95a7;
+      --accent: #e11d48;
+      --accent-glow: rgba(225, 29, 72, 0.35);
+      --gold: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.45);
+      --common: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .badge {
+      background: rgba(225, 29, 72, 0.16);
+      color: #fb7185;
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: #1b2230;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .custom-inputs {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .custom-inputs.show {
+      display: grid;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: #0f131b;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: #0f131b;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .stat-value.gold {
+      color: var(--gold);
+    }
+
+    .stat-value.accent {
+      color: #fb7185;
+    }
+
+    .urn-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.common { background: var(--common); }
+    .dot.target { background: var(--gold); }
+    .dot.drawn { background: #1a202c; border: 1px solid #475569; }
+
+    .urn-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 5px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #0f131b;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .ball {
+      width: 100%;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--common);
+      border: 1px solid #475569;
+      display: block;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .ball.target {
+      background: radial-gradient(circle at 30% 30%, #fef08a, var(--gold));
+      border-color: #fbbf24;
+      box-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    .ball.drawn {
+      opacity: 0.22;
+      transform: scale(0.75);
+      background: #1a202c;
+      border-color: #334155;
+      box-shadow: none;
+    }
+
+    .last-drop {
+      min-height: 54px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      background: #0f131b;
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px dashed var(--card-border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .drop-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .drop-chip.common {
+      background: #1e2636;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+
+    .drop-chip.target {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0e14;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-one {
+      background: #2563eb;
+    }
+
+    .btn-ten {
+      background: var(--accent);
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #1b2230;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚽ Pack Urn Simulator</h1>
+      <span class="badge" id="firstHitBadge">До 1-го X: —</span>
+    </div>
+
+    <div class="card">
+      <div class="presets">
+        <button type="button" class="preset-btn active" data-total="150" data-target="3">150 / 3 X</button>
+        <button type="button" class="preset-btn" data-total="250" data-target="6">250 / 6 X</button>
+        <button type="button" class="preset-btn" data-custom="true">Свой пак</button>
+      </div>
+      <div class="custom-inputs" id="customInputs">
+        <div class="input-group">
+          <label for="customTotal">Всего шаров (10–250)</label>
+          <input type="number" id="customTotal" min="10" max="250" value="150" />
+        </div>
+        <div class="input-group">
+          <label for="customTarget">Шаров X (1–20)</label>
+          <input type="number" id="customTarget" min="1" max="20" value="3" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Шанс X за 1 крутку</div>
+          <div class="stat-value accent" id="probOne">2.00%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Шанс X за 10-крутку</div>
+          <div class="stat-value gold" id="probTen">18.39%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Осталось в пуле</div>
+          <div class="stat-value" id="poolLeft">150 (3 X)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Потрачено монет</div>
+          <div class="stat-value" id="coinsSpent">0 🪙</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="urn-header">
+        <span>Корзина шаров (без возврата)</span>
+        <span id="drawnCounter">Вытянуто: 0 / 150</span>
+      </div>
+      <div class="legend">
+        <span><i class="dot common"></i> Обычный шар</span>
+        <span><i class="dot target"></i> Игрок X</span>
+        <span><i class="dot drawn"></i> Выпал</span>
+      </div>
+      <div class="urn-grid" id="urnGrid"></div>
+    </div>
+
+    <div class="last-drop" id="lastDrop">
+      Нажми «1 шар» или «10 шаров», чтобы вытянуть из корзины
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-one" id="btnOne">1 шар · 100 🪙</button>
+      <button type="button" class="btn btn-ten" id="btnTen">10 шаров · 900 🪙</button>
+    </div>
+
+    <div class="sub-actions">
+      <button type="button" class="btn-secondary" id="btnReset">🔄 Сбросить пак</button>
+      <button type="button" class="btn-secondary" id="btnShare">📤 Поделиться</button>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (e) {}
+      }
+
+      let totalBalls = 150;
+      let targetBalls = 3;
+      let pool = [];
+      let coins = 0;
+      let drawnTotal = 0;
+      let drawnTargets = 0;
+      let firstTargetPull = null;
+
+      const urnGrid = document.getElementById("urnGrid");
+      const lastDrop = document.getElementById("lastDrop");
+      const probOneEl = document.getElementById("probOne");
+      const probTenEl = document.getElementById("probTen");
+      const poolLeftEl = document.getElementById("poolLeft");
+      const coinsSpentEl = document.getElementById("coinsSpent");
+      const drawnCounterEl = document.getElementById("drawnCounter");
+      const firstHitBadge = document.getElementById("firstHitBadge");
+      const btnOne = document.getElementById("btnOne");
+      const btnTen = document.getElementById("btnTen");
+      const btnReset = document.getElementById("btnReset");
+      const btnShare = document.getElementById("btnShare");
+
+      function initPack(total, target) {
+        totalBalls = Math.max(10, Math.min(250, Number(total) || 150));
+        targetBalls = Math.max(1, Math.min(totalBalls, Number(target) || 3));
+
+        pool = [];
+        for (let i = 0; i < totalBalls; i++) {
+          pool.push({
+            id: i + 1,
+            isTarget: i < targetBalls,
+            drawn: false
+          });
+        }
+
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+
+        coins = 0;
+        drawnTotal = 0;
+        drawnTargets = 0;
+        firstTargetPull = null;
+        lastDrop.textContent = "Корзина готова. Вытяни 1 или 10 шаров!";
+        renderAll();
+      }
+
+      function calcProbabilities(remainingTotal, remainingTarget) {
+        if (remainingTotal <= 0 || remainingTarget <= 0) {
+          return { one: "0.00", ten: "0.00" };
+        }
+        const pOne = remainingTarget / remainingTotal;
+        const k = Math.min(10, remainingTotal);
+        let probNoTarget = 1;
+        for (let i = 0; i < k; i++) {
+          probNoTarget *= (remainingTotal - remainingTarget - i) / (remainingTotal - i);
+        }
+        const pTen = Math.max(0, 1 - probNoTarget);
+        return {
+          one: (pOne * 100).toFixed(2),
+          ten: (pTen * 100).toFixed(2)
+        };
+      }
+
+      function drawBalls(count) {
+        const available = pool.filter(b => !b.drawn);
+        if (available.length === 0) return;
+
+        const actualCount = Math.min(count, available.length);
+        coins += actualCount === 10 ? 900 : actualCount * 100;
+
+        const pulled = [];
+        for (let i = 0; i < actualCount; i++) {
+          const currentAvailable = pool.filter(b => !b.drawn);
+          const randIdx = Math.floor(Math.random() * currentAvailable.length);
+          const ball = currentAvailable[randIdx];
+          ball.drawn = true;
+          drawnTotal++;
+
+          if (ball.isTarget) {
+            drawnTargets++;
+            if (firstTargetPull === null) {
+              firstTargetPull = drawnTotal;
+            }
+          }
+          pulled.push(ball);
+        }
+
+        if (tg && tg.HapticFeedback) {
+          try {
+            const hasGold = pulled.some(b => b.isTarget);
+            tg.HapticFeedback.notificationOccurred(hasGold ? "success" : "warning");
+          } catch (e) {}
+        }
+
+        renderDrop(pulled);
+        renderAll();
+      }
+
+      function renderDrop(pulled) {
+        lastDrop.innerHTML = "";
+        pulled.forEach(ball => {
+          const chip = document.createElement("span");
+          chip.className = "drop-chip " + (ball.isTarget ? "target" : "common");
+          chip.textContent = ball.isTarget ? "⭐ Игрок X (#" + ball.id + ")" : "Шар #" + ball.id;
+          lastDrop.appendChild(chip);
+        });
+      }
+
+      function renderAll() {
+        const remainingTotal = totalBalls - drawnTotal;
+        const remainingTarget = targetBalls - drawnTargets;
+        const probs = calcProbabilities(remainingTotal, remainingTarget);
+
+        probOneEl.textContent = probs.one + "%";
+        probTenEl.textContent = probs.ten + "%";
+        poolLeftEl.textContent = remainingTotal + " (" + remainingTarget + " X)";
+        coinsSpentEl.textContent = coins.toLocaleString("ru-RU") + " 🪙";
+        drawnCounterEl.textContent = "Вытянуто: " + drawnTotal + " / " + totalBalls;
+        firstHitBadge.textContent = firstTargetPull
+          ? "1-й X на " + firstTargetPull + "-й крутке"
+          : "До 1-го X: —";
+
+        btnOne.disabled = remainingTotal === 0;
+        btnTen.disabled = remainingTotal === 0;
+        btnTen.textContent = remainingTotal < 10 && remainingTotal > 0
+          ? remainingTotal + " шар. · " + (remainingTotal * 100) + " 🪙"
+          : "10 шаров · 900 🪙";
+
+        const fragment = document.createDocumentFragment();
+        pool.forEach(ball => {
+          const div = document.createElement("span");
+          let cls = "ball";
+          if (ball.isTarget) cls += " target";
+          if (ball.drawn) cls += " drawn";
+          div.className = cls;
+          div.title = (ball.isTarget ? "Игрок X #" : "Шар #") + ball.id;
+          fragment.appendChild(div);
+        });
+        urnGrid.innerHTML = "";
+        urnGrid.appendChild(fragment);
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          const customBox = document.getElementById("customInputs");
+          if (btn.dataset.custom) {
+            customBox.classList.add("show");
+            const t = parseInt(document.getElementById("customTotal").value, 10) || 150;
+            const x = parseInt(document.getElementById("customTarget").value, 10) || 3;
+            initPack(t, x);
+          } else {
+            customBox.classList.remove("show");
+            initPack(parseInt(btn.dataset.total, 10), parseInt(btn.dataset.target, 10));
+          }
+        });
+      });
+
+      document.getElementById("customTotal").addEventListener("change", (e) => {
+        const t = parseInt(e.target.value, 10) || 150;
+        const x = parseInt(document.getElementById("customTarget").value, 10) || 3;
+        initPack(t, x);
+      });
+
+      document.getElementById("customTarget").addEventListener("change", (e) => {
+        const t = parseInt(document.getElementById("customTotal").value, 10) || 150;
+        const x = parseInt(e.target.value, 10) || 3;
+        initPack(t, x);
+      });
+
+      btnOne.addEventListener("click", () => drawBalls(1));
+      btnTen.addEventListener("click", () => drawBalls(10));
+      btnReset.addEventListener("click", () => initPack(totalBalls, targetBalls));
+
+      btnShare.addEventListener("click", () => {
+        const text =
+          "⚽ Симулятор пака (" + totalBalls + " шаров / " + targetBalls + " X):\n" +
+          "Вытянуто: " + drawnTotal + " шаров (поймано " + drawnTargets + " X)\n" +
+          "Потрачено: " + coins + " монет\n" +
+          (firstTargetPull ? "Первый топ выпал на " + firstTargetPull + "-й крутке!" : "Топы пока не выпали.");
+
+        if (tg && tg.openTelegramLink) {
+          tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(window.location.href) + "&text=" + encodeURIComponent(text));
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          alert("Результат скопирован!");
+        }
+      });
+
+      initPack(150, 3);
+    });
+  </script>
+</body>
+</html>

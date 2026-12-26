@@ -152,6 +152,72 @@
     }
     .field input:focus { border-color: var(--accent); }
 
+    /* Редактор своих игроков X */
+    .roster-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .roster-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .mini-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .roster-row {
+      display: grid;
+      grid-template-columns: 1.6fr 0.65fr 0.72fr 1.05fr auto;
+      gap: 7px;
+      align-items: center;
+    }
+    .roster-row input {
+      width: 100%;
+      background: #0d111a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .roster-row input:focus { border-color: var(--gold); }
+    .remove-row-btn {
+      background: rgba(240, 30, 74, 0.14);
+      border: 1px solid rgba(240, 30, 74, 0.35);
+      color: #ff6b89;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .remove-row-btn:hover { background: rgba(240, 30, 74, 0.28); }
+    @media (max-width: 560px) {
+      .roster-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .roster-row input[data-field="name"] {
+        grid-column: 1 / -1;
+      }
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -225,6 +291,46 @@
       display: block;
     }
 
+    .pulled-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .pulled-count {
+      background: rgba(255, 184, 0, 0.14);
+      border: 1px solid rgba(255, 184, 0, 0.42);
+      color: var(--gold);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .pulled-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+      align-items: center;
+    }
+    .pulled-empty { color: var(--muted); font-size: 12px; }
+    .pulled-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, rgba(255, 184, 0, 0.18), rgba(240, 30, 74, 0.14));
+      border: 1px solid rgba(255, 184, 0, 0.52);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.2s;
+    }
+    .pulled-chip:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .pulled-chip .ovr-tag { color: var(--gold); font-weight: 900; }
+
     .status-bar {
       background: #0d111a;
       border: 1px solid var(--border);
@@ -284,7 +390,72 @@
     }
     .btn-secondary:hover:not(:disabled) { border-color: #3d4b69; }
 
-    /* Сцена вылета шара */
+    .blackout-stage {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(240, 30, 74, 0.22) 0%, rgba(4, 5, 8, 0.99) 58%),
+        #020305;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 1004;
+      overflow: hidden;
+    }
+    .blackout-stage.show { display: flex; animation: blackoutIn 0.28s ease-out; }
+    .blackout-beam {
+      position: absolute;
+      width: 180vmax;
+      height: 180vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 184, 0, 0.14) 0deg 8deg,
+        transparent 8deg 24deg,
+        rgba(240, 30, 74, 0.12) 24deg 30deg,
+        transparent 30deg 45deg
+      );
+      animation: spinBeam 3.2s linear infinite;
+      opacity: 0.85;
+    }
+    .blackout-core { position: relative; z-index: 2; display: flex; gap: 18px; align-items: center; }
+    .blackout-orb {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #ffb800 38%, #6d0b22 92%);
+      color: #0b0904;
+      font-size: 42px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 55px rgba(255, 184, 0, 0.85), 0 0 95px rgba(240, 30, 74, 0.55);
+      animation: ultraPulse 0.7s ease-in-out infinite alternate;
+    }
+    .blackout-title {
+      position: relative;
+      z-index: 2;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(240, 30, 74, 0.9), 0 0 40px rgba(255, 184, 0, 0.65);
+    }
+    .blackout-sub {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 184, 0, 0.5);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
     .reveal-stage {
       position: fixed;
       inset: 0;
@@ -297,11 +468,7 @@
       z-index: 998;
       overflow: hidden;
     }
-    .reveal-stage.show {
-      display: flex;
-      animation: fadeIn 0.2s ease-out;
-    }
-
+    .reveal-stage.show { display: flex; animation: fadeIn 0.2s ease-out; }
     .reveal-counter {
       position: relative;
       z-index: 2;
@@ -314,7 +481,6 @@
       font-weight: 800;
       letter-spacing: 0.4px;
     }
-
     .reveal-ring {
       position: absolute;
       width: 260px;
@@ -324,10 +490,7 @@
       box-shadow: 0 0 45px rgba(255, 184, 0, 0.55);
       opacity: 0;
     }
-    .reveal-stage.show .reveal-ring {
-      animation: ringExpand 1.25s ease-out forwards;
-    }
-
+    .reveal-stage.show .reveal-ring { animation: ringExpand 1.25s ease-out forwards; }
     .flying-ball {
       position: relative;
       width: 118px;
@@ -342,9 +505,7 @@
       color: #211500;
       box-shadow: 0 0 70px rgba(255, 184, 0, 0.9), inset 0 -10px 22px rgba(0, 0, 0, 0.28);
     }
-    .reveal-stage.show .flying-ball {
-      animation: ballFlyIn 1.3s cubic-bezier(0.16, 0.88, 0.3, 1.15) forwards;
-    }
+    .reveal-stage.show .flying-ball { animation: ballFlyIn 1.3s cubic-bezier(0.16, 0.88, 0.3, 1.15) forwards; }
 
     .screen-flash {
       position: fixed;
@@ -352,13 +513,10 @@
       background: #fff8dc;
       opacity: 0;
       pointer-events: none;
-      z-index: 1002;
+      z-index: 1005;
     }
-    .screen-flash.flash {
-      animation: flashBang 0.45s ease-out forwards;
-    }
+    .screen-flash.flash { animation: flashBang 0.45s ease-out forwards; }
 
-    /* Оверлей поздравления и карточка игрока */
     .overlay {
       position: fixed;
       inset: 0;
@@ -370,17 +528,8 @@
       z-index: 999;
       padding: 20px;
     }
-    .overlay.show {
-      display: flex;
-      animation: fadeIn 0.25s ease-out;
-    }
-
-    canvas#confettiCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1000;
-    }
+    .overlay.show { display: flex; animation: fadeIn 0.25s ease-out; }
+    canvas#confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
 
     .win-card {
       position: relative;
@@ -395,15 +544,7 @@
       box-shadow: 0 0 65px rgba(255, 184, 0, 0.32);
       animation: popIn 0.42s cubic-bezier(0.18, 0.9, 0.3, 1.25);
     }
-
-    .win-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .win-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .win-badge {
       background: rgba(255, 184, 0, 0.16);
       border: 1px solid rgba(255, 184, 0, 0.5);
@@ -415,13 +556,7 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-
-    .win-queue {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
+    .win-queue { color: var(--muted); font-size: 12px; font-weight: 700; }
     .player-card {
       position: relative;
       margin: 0 auto 16px;
@@ -433,33 +568,10 @@
       border: 1.5px solid rgba(255, 184, 0, 0.72);
       box-shadow: inset 0 0 24px rgba(255, 184, 0, 0.16);
     }
-
-    .player-card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .player-ovr {
-      text-align: left;
-      line-height: 1;
-    }
-
-    .player-ovr strong {
-      display: block;
-      font-size: 32px;
-      font-weight: 900;
-      color: var(--gold);
-    }
-
-    .player-ovr span {
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffe38e;
-      letter-spacing: 0.8px;
-    }
-
+    .player-card-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+    .player-ovr { text-align: left; line-height: 1; }
+    .player-ovr strong { display: block; font-size: 32px; font-weight: 900; color: var(--gold); }
+    .player-ovr span { font-size: 12px; font-weight: 800; color: #ffe38e; letter-spacing: 0.8px; }
     .player-club {
       font-size: 11px;
       font-weight: 800;
@@ -469,7 +581,6 @@
       padding: 4px 9px;
       border-radius: 999px;
     }
-
     .win-orb {
       width: 84px;
       height: 84px;
@@ -485,57 +596,24 @@
       box-shadow: 0 0 36px rgba(255, 184, 0, 0.78);
       animation: pulseOrb 1.2s infinite ease-in-out;
     }
-
-    .win-title {
-      font-size: 23px;
-      font-weight: 900;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
-
-    .player-name {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    .card-meta {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
+    .win-title { font-size: 23px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+    .player-name { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+    .card-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .card-meta div {
       background: rgba(9, 12, 19, 0.75);
       border: 1px solid rgba(255, 184, 0, 0.25);
       border-radius: 10px;
       padding: 7px 6px;
     }
-
-    .card-meta small {
-      display: block;
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    .card-meta strong {
-      font-size: 13px;
-      color: var(--gold);
-    }
-
-    .win-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 10px;
-    }
+    .card-meta small { display: block; font-size: 10px; color: var(--muted); }
+    .card-meta strong { font-size: 13px; color: var(--gold); }
+    .win-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.75) translateY(18px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
+    @keyframes blackoutIn { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+    @keyframes spinBeam { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes ultraPulse { from { transform: scale(0.95) rotate(-4deg); } to { transform: scale(1.1) rotate(4deg); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.75) translateY(18px); } to { opacity: 1; transform: scale(1) translateY(0); } }
     @keyframes pulseOrb {
       0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(255, 184, 0, 0.65); }
       50% { transform: scale(1.08); box-shadow: 0 0 46px rgba(255, 184, 0, 0.95); }
@@ -547,15 +625,8 @@
       82% { transform: scale(1.08) rotate(4deg); }
       100% { transform: scale(1.65); opacity: 0; filter: brightness(2.2); }
     }
-    @keyframes ringExpand {
-      0% { transform: scale(0.3); opacity: 0; }
-      40% { opacity: 0.9; }
-      100% { transform: scale(2.8); opacity: 0; }
-    }
-    @keyframes flashBang {
-      0% { opacity: 0.85; }
-      100% { opacity: 0; }
-    }
+    @keyframes ringExpand { 0% { transform: scale(0.3); opacity: 0; } 40% { opacity: 0.9; } 100% { transform: scale(2.8); opacity: 0; } }
+    @keyframes flashBang { 0% { opacity: 0.85; } 100% { opacity: 0; } }
   </style>
 </head>
 <body>
@@ -584,6 +655,17 @@
           <input type="number" id="xInput" min="1" max="20" value="7" />
         </div>
       </div>
+    </div>
+
+    <div class="panel">
+      <div class="roster-head">
+        <div class="urn-title">✏️ Свои игроки X (имя, рейтинг, позиция, тег)</div>
+        <div class="roster-actions">
+          <button type="button" class="mini-btn" id="addPlayerBtn">+ Игрок</button>
+          <button type="button" class="mini-btn" id="resetRosterBtn">Сброс</button>
+        </div>
+      </div>
+      <div class="roster-list" id="rosterList"></div>
     </div>
 
     <div class="panel">
@@ -623,6 +705,16 @@
       </div>
     </div>
 
+    <div class="panel">
+      <div class="pulled-head">
+        <div class="urn-title">🏆 Выпавшие игроки X</div>
+        <div class="pulled-count" id="pulledCount">0 шт.</div>
+      </div>
+      <div class="pulled-list" id="pulledList">
+        <span class="pulled-empty">Пока ни одного X — крути корзину, чтобы собрать трофеи.</span>
+      </div>
+    </div>
+
     <div class="status-bar" id="statusBar">Корзина готова. Вытяни 1 или 10 шаров!</div>
 
     <div class="actions">
@@ -633,7 +725,16 @@
     </div>
   </div>
 
-  <!-- Сцена вылета шара -->
+  <div class="blackout-stage" id="blackoutStage">
+    <div class="blackout-beam"></div>
+    <div class="blackout-core">
+      <div class="blackout-orb">X</div>
+      <div class="blackout-orb">X</div>
+    </div>
+    <div class="blackout-title" id="blackoutTitle">DOUBLE X ALERT</div>
+    <div class="blackout-sub" id="blackoutSub">900 🪙 · Чёрный режим активирован</div>
+  </div>
+
   <div class="reveal-stage" id="revealStage">
     <div class="reveal-counter" id="revealCounter">Игрок X · 1 / 1</div>
     <div class="reveal-ring"></div>
@@ -684,16 +785,114 @@
   </div>
 
   <script>
-    const PLAYER_PROFILES = [
-      { name: 'X Striker · Bullet Header', pos: 'CF', ovr: 103, tag: 'SHOW TIME X' },
-      { name: 'X Finisher · Blitz Curler', pos: 'SS', ovr: 102, tag: 'BIG TIME X' },
-      { name: 'X Playmaker · Visionary', pos: 'AMF', ovr: 102, tag: 'EPIC X' },
-      { name: 'X Wing · Low Screamer', pos: 'LWF', ovr: 101, tag: 'SHOW TIME X' },
-      { name: 'X Stopper · Long Reach', pos: 'CB', ovr: 101, tag: 'EPIC X' },
-      { name: 'X Keeper · Reflex Wall', pos: 'GK', ovr: 100, tag: 'SHOW TIME X' }
+    const ROSTER_STORAGE_KEY = 'masterfoot_custom_x_roster_v1';
+    const DEFAULT_PLAYER_PROFILES = [
+      { name: 'Cristiano Ronaldo · Bullet Header', pos: 'CF', ovr: 103, tag: 'SHOW TIME X' },
+      { name: 'Kylian Mbappé · Blitz Curler', pos: 'LWF', ovr: 102, tag: 'BIG TIME X' },
+      { name: 'Kevin De Bruyne · Visionary', pos: 'AMF', ovr: 102, tag: 'EPIC X' },
+      { name: 'Ousmane Dembélé · Low Screamer', pos: 'RWF', ovr: 101, tag: 'SHOW TIME X' },
+      { name: 'Manuel Neuer · Reflex Wall', pos: 'GK', ovr: 101, tag: 'EPIC X' }
     ];
 
-    // --- Аудио движок (Web Audio API) ---
+    let customRoster = loadRoster();
+
+    function loadRoster() {
+      try {
+        const raw = localStorage.getItem(ROSTER_STORAGE_KEY);
+        if (!raw) return DEFAULT_PLAYER_PROFILES.map(p => ({ ...p }));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          return parsed.map(p => ({
+            name: String(p.name || 'Player X').trim() || 'Player X',
+            pos: String(p.pos || 'CF').trim().toUpperCase().slice(0, 4) || 'CF',
+            ovr: Math.max(70, Math.min(115, parseInt(p.ovr, 10) || 100)),
+            tag: String(p.tag || 'SHOW TIME X').trim().toUpperCase() || 'SHOW TIME X'
+          }));
+        }
+      } catch (_) {}
+      return DEFAULT_PLAYER_PROFILES.map(p => ({ ...p }));
+    }
+
+    function saveRoster() {
+      try {
+        localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(customRoster));
+      } catch (_) {}
+    }
+
+    function getActiveProfiles() {
+      const valid = customRoster.filter(p => p.name.trim().length > 0);
+      return valid.length ? valid : DEFAULT_PLAYER_PROFILES;
+    }
+
+    function renderRosterEditor() {
+      const container = document.getElementById('rosterList');
+      container.innerHTML = '';
+      customRoster.forEach((player, idx) => {
+        const row = document.createElement('div');
+        row.className = 'roster-row';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.dataset.field = 'name';
+        nameInput.placeholder = 'Имя игрока X';
+        nameInput.value = player.name;
+        nameInput.addEventListener('input', () => {
+          customRoster[idx].name = nameInput.value;
+          saveRoster();
+        });
+
+        const posInput = document.createElement('input');
+        posInput.type = 'text';
+        posInput.placeholder = 'CF';
+        posInput.maxLength = 4;
+        posInput.value = player.pos;
+        posInput.addEventListener('input', () => {
+          customRoster[idx].pos = posInput.value.toUpperCase();
+          saveRoster();
+        });
+
+        const ovrInput = document.createElement('input');
+        ovrInput.type = 'number';
+        ovrInput.placeholder = 'OVR';
+        ovrInput.min = 70;
+        ovrInput.max = 115;
+        ovrInput.value = player.ovr;
+        ovrInput.addEventListener('change', () => {
+          const val = Math.max(70, Math.min(115, parseInt(ovrInput.value, 10) || 100));
+          ovrInput.value = val;
+          customRoster[idx].ovr = val;
+          saveRoster();
+        });
+
+        const tagInput = document.createElement('input');
+        tagInput.type = 'text';
+        tagInput.placeholder = 'SHOW TIME X';
+        tagInput.value = player.tag;
+        tagInput.addEventListener('input', () => {
+          customRoster[idx].tag = tagInput.value.toUpperCase();
+          saveRoster();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'remove-row-btn';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Удалить игрока';
+        delBtn.addEventListener('click', () => {
+          if (customRoster.length <= 1) {
+            setStatus('Нужен хотя бы 1 игрок X в списке.', false);
+            return;
+          }
+          customRoster.splice(idx, 1);
+          saveRoster();
+          renderRosterEditor();
+        });
+
+        row.append(nameInput, posInput, ovrInput, tagInput, delBtn);
+        container.appendChild(row);
+      });
+    }
+
     let audioCtx = null;
     let musicOn = false;
     let musicTimer = null;
@@ -726,6 +925,14 @@
       playTone(260, 0.08, 'triangle', 0.05, 0);
       playTone(340, 0.08, 'triangle', 0.05, 0.06);
       playTone(420, 0.1, 'triangle', 0.05, 0.12);
+    }
+
+    function playBlackoutSound() {
+      ensureAudio();
+      playTone(55, 1.35, 'sawtooth', 0.14, 0);
+      playTone(82.4, 1.1, 'triangle', 0.1, 0.15);
+      playTone(440, 0.25, 'sine', 0.08, 0.75);
+      playTone(880, 0.35, 'triangle', 0.09, 0.95);
     }
 
     function playBallFlySound() {
@@ -780,13 +987,13 @@
       }
     }
 
-    // --- Логика пака и плавающие шары ---
     const canvas = document.getElementById('urnCanvas');
     const ctx = canvas.getContext('2d');
     const confettiCanvas = document.getElementById('confettiCanvas');
     const cctx = confettiCanvas.getContext('2d');
 
     let balls = [];
+    let pulledX = [];
     let totalCount = 250;
     let xTotal = 7;
     let drawn = 0;
@@ -794,6 +1001,7 @@
     let firstXAt = null;
     let confettiParticles = [];
     let isAnimating = false;
+    let isPreviewMode = false;
 
     let revealQueue = [];
     let revealIndex = 0;
@@ -811,8 +1019,8 @@
     }
 
     function createPool() {
-      const total = Math.max(10, Math.min(250, parseInt(document.getElementById('totalInput').value) || 250));
-      const x = Math.max(1, Math.min(20, parseInt(document.getElementById('xInput').value) || 7));
+      const total = Math.max(10, Math.min(250, parseInt(document.getElementById('totalInput').value, 10) || 250));
+      const x = Math.max(1, Math.min(20, parseInt(document.getElementById('xInput').value, 10) || 7));
       totalCount = total;
       xTotal = Math.min(x, total);
       document.getElementById('totalInput').value = totalCount;
@@ -821,6 +1029,7 @@
       drawn = 0;
       coins = 0;
       firstXAt = null;
+      pulledX = [];
       revealQueue = [];
       revealIndex = 0;
       balls = [];
@@ -849,8 +1058,32 @@
         });
       }
 
+      renderPulledList();
       updateUI();
       setStatus('Корзина готова. Вытяни 1 или 10 шаров!', false);
+    }
+
+    function renderPulledList() {
+      const list = document.getElementById('pulledList');
+      document.getElementById('pulledCount').textContent = `${pulledX.length} шт.`;
+      if (pulledX.length === 0) {
+        list.innerHTML = '<span class="pulled-empty">Пока ни одного X — крути корзину, чтобы собрать трофеи.</span>';
+        return;
+      }
+      list.innerHTML = '';
+      pulledX.forEach((item, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'pulled-chip';
+        chip.innerHTML = `<span class="ovr-tag">${item.ovr} ${item.pos}</span><span>${item.name}</span><small style="color:var(--muted);">#${item.attempt}</small>`;
+        chip.addEventListener('click', () => {
+          isPreviewMode = true;
+          renderWinCard(item, idx + 1, pulledX.length);
+          document.getElementById('nextOrCloseBtn').textContent = 'Закрыть карточку';
+          document.getElementById('winOverlay').classList.add('show');
+        });
+        list.appendChild(chip);
+      });
     }
 
     function boostBalls() {
@@ -912,6 +1145,35 @@
       }
     }
 
+    function playBlackoutThenQueue(hits) {
+      isAnimating = true;
+      updateUI();
+      const stage = document.getElementById('blackoutStage');
+      const flash = document.getElementById('screenFlash');
+      document.getElementById('blackoutTitle').textContent =
+        hits.length >= 3 ? `TRIPLE X · ${hits.length}X` : `DOUBLE X · ${hits.length}X`;
+      document.getElementById('blackoutSub').textContent =
+        `Крутка за 900 🪙 · По очереди покажем всех ${hits.length} игроков X`;
+
+      stage.classList.remove('show');
+      void stage.offsetWidth;
+      stage.classList.add('show');
+      playBlackoutSound();
+
+      setTimeout(() => {
+        flash.classList.remove('flash');
+        void flash.offsetWidth;
+        flash.classList.add('flash');
+      }, 1280);
+
+      setTimeout(() => {
+        stage.classList.remove('show');
+        revealQueue = hits;
+        revealIndex = 0;
+        playNextQueuedReveal();
+      }, 1450);
+    }
+
     function playNextQueuedReveal() {
       if (revealIndex >= revealQueue.length) {
         isAnimating = false;
@@ -923,6 +1185,7 @@
       }
 
       isAnimating = true;
+      isPreviewMode = false;
       updateUI();
       document.getElementById('winOverlay').classList.remove('show');
 
@@ -931,9 +1194,7 @@
       const stage = document.getElementById('revealStage');
       const flash = document.getElementById('screenFlash');
 
-      document.getElementById('revealCounter').textContent =
-        `Игрок X · ${revealIndex + 1} / ${totalHits}`;
-
+      document.getElementById('revealCounter').textContent = `Игрок X · ${revealIndex + 1} / ${totalHits}`;
       stage.classList.remove('show');
       void stage.offsetWidth;
       stage.classList.add('show');
@@ -1038,8 +1299,10 @@
       playSpinSound();
       boostBalls();
 
+      const profiles = getActiveProfiles();
+      const isMulti900 = count === 10 && balls.length >= 10;
       const actual = Math.min(count, balls.length);
-      coins += count === 10 && balls.length >= 10 ? 900 : actual * 100;
+      coins += isMulti900 ? 900 : actual * 100;
 
       const hits = [];
       for (let i = 0; i < actual; i++) {
@@ -1048,29 +1311,40 @@
         drawn++;
         if (picked.isX) {
           if (firstXAt === null) firstXAt = drawn;
-          const profile = PLAYER_PROFILES[(drawn + hits.length) % PLAYER_PROFILES.length];
-          hits.push({
-            ...profile,
+          const base = profiles[(drawn + hits.length) % profiles.length];
+          const cardItem = {
+            name: base.name.trim() || `Player X #${drawn}`,
+            pos: (base.pos || 'CF').trim().toUpperCase(),
+            ovr: Math.max(70, Math.min(115, parseInt(base.ovr, 10) || 100)),
+            tag: (base.tag || 'SHOW TIME X').trim().toUpperCase(),
             attempt: drawn,
             coins,
             poolLeft: balls.length
-          });
+          };
+          hits.push(cardItem);
+          pulledX.push(cardItem);
         }
       }
 
+      renderPulledList();
       updateUI();
+
       if (hits.length > 0) {
-        setStatus(`🎉 Поздравляем! Выпало X: ${hits.length} шт. — смотрим по очереди!`, true);
-        revealQueue = hits;
-        revealIndex = 0;
-        playNextQueuedReveal();
+        if (isMulti900 && hits.length >= 2) {
+          setStatus(`🖤 ЧЁРНЫЙ РЕЖИМ! Сразу ${hits.length} игроков X за 900 🪙!`, true);
+          playBlackoutThenQueue(hits);
+        } else {
+          setStatus(`🎉 Поздравляем! Выпало X: ${hits.length} шт. — смотрим по очереди!`, true);
+          revealQueue = hits;
+          revealIndex = 0;
+          playNextQueuedReveal();
+        }
       } else {
         playNormalDrop();
         setStatus(`Вытянуто: ${actual} обычных шаров. Пробуем ещё!`, false);
       }
     }
 
-    // --- Анимация плавающих шаров и конфетти ---
     let t = 0;
     function loop() {
       t += 0.025;
@@ -1137,7 +1411,6 @@
       requestAnimationFrame(loop);
     }
 
-    // --- События ---
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (isAnimating) return;
@@ -1149,6 +1422,19 @@
       });
     });
 
+    document.getElementById('addPlayerBtn').addEventListener('click', () => {
+      customRoster.push({ name: 'New Player X', pos: 'CF', ovr: 101, tag: 'SHOW TIME X' });
+      saveRoster();
+      renderRosterEditor();
+    });
+
+    document.getElementById('resetRosterBtn').addEventListener('click', () => {
+      customRoster = DEFAULT_PLAYER_PROFILES.map(p => ({ ...p }));
+      saveRoster();
+      renderRosterEditor();
+      setStatus('Список своих игроков X сброшен к стандартному.', false);
+    });
+
     document.getElementById('totalInput').addEventListener('change', () => { if (!isAnimating) createPool(); });
     document.getElementById('xInput').addEventListener('change', () => { if (!isAnimating) createPool(); });
     document.getElementById('draw1Btn').addEventListener('click', () => drawBalls(1));
@@ -1157,12 +1443,17 @@
     document.getElementById('musicToggle').addEventListener('click', toggleMusic);
     document.getElementById('saveCardBtn').addEventListener('click', saveCardPng);
     document.getElementById('nextOrCloseBtn').addEventListener('click', () => {
+      if (isPreviewMode) {
+        isPreviewMode = false;
+        document.getElementById('winOverlay').classList.remove('show');
+        return;
+      }
       revealIndex++;
       playNextQueuedReveal();
     });
 
     document.getElementById('shareBtn').addEventListener('click', async () => {
-      const txt = `MasterFoot Pack Sim: вытянуто ${drawn}/${totalCount}, потрачено ${coins} 🪙, 1-й X на ${firstXAt || '—'} попытке!`;
+      const txt = `MasterFoot Pack Sim: вытянуто ${drawn}/${totalCount}, X собрано ${pulledX.length}, потрачено ${coins} 🪙, 1-й X на ${firstXAt || '—'} попытке!`;
       try {
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(txt);
@@ -1175,6 +1466,7 @@
 
     window.addEventListener('resize', resizeCanvases);
     resizeCanvases();
+    renderRosterEditor();
     createPool();
     loop();
   </script>
